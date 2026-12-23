@@ -12,6 +12,30 @@ How the scorer was checked on real conversations, and what was not shown, is in
 transcription services were compared on the same calls, and why the first scores were
 unfair, is in [Comparing three transcription services](docs/vendor-comparison.md).
 
+## Who it is for
+
+Teams whose product turns multi-speaker conversations into text: meeting notes, podcast
+and media transcription, call-centre analytics, medical or legal note-taking. Run it when
+you change a transcription vendor, a model or a naming prompt, to see whether words are
+still credited to the right people.
+
+## Why this and not another measure
+
+- **Word error rate** (for example `jiwer`) tells you whether the words are right, not who
+  was credited with them.
+- **Diarization error rate** (for example `pyannote.metrics`) is based on timing. This
+  scorer works from transcripts and names, and needs no audio or timestamps.
+- **Speaker-attributed word error rate** (for example cpWER, in
+  [MeetEval](https://github.com/fgnt/meeteval)) pairs the speakers in whichever way gives the
+  fewest errors, so names are not compared: a transcript with two people's names swapped can
+  still score no errors. This scorer checks the names. If your speakers are only anonymous
+  labels, cpWER is the better choice.
+- **A line-by-line comparison of names** works only if both transcripts have the same words
+  and turn breaks. This scorer lines them up even when they differ, handles merged and split
+  voices and partial names, and says what kind of mistake each one is.
+
+It is not the tool if you need to measure word accuracy or timing.
+
 ## What it does today
 
 - **Who's-who scorer** — lines the system's words up with the right answer and
@@ -31,7 +55,11 @@ unfair, is in [Comparing three transcription services](docs/vendor-comparison.md
 
 ## Quick start
 
+You need Python 3.11 or newer.
+
 ```bash
+git clone https://github.com/roperi/speaker-aware-eval.git
+cd speaker-aware-eval
 pip install -e .
 python -m speaker_aware_eval.whos_who TRUTH.json OUTPUT.json --report report.json
 ```
